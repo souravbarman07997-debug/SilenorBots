@@ -1,0 +1,22 @@
+name: Build SilenorBots
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack source ZIP if it was uploaded instead of the folders
+        run: |
+          if [ ! -f pom.xml ]; then
+            unzip -o SilenorBots-source.zip -d .
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: mvn -B -U clean package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SilenorBots
+          path: target/SilenorBots.jar
+          if-no-files-found: error
